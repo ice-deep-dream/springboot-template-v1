@@ -59,7 +59,32 @@
 
 ---
 
-### 2.2 用户登录
+### 2.2 获取验证码
+
+**接口：** `GET /api/user/captcha`
+
+**请求：** 无需请求体
+
+**响应：**
+```json
+{
+  "code": 0,
+  "data": {
+    "captchaImage": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
+  },
+  "message": "ok"
+}
+```
+
+**说明：**
+- 返回 Base64 编码的验证码图片
+- 验证码存储在 Session 中
+- 验证码不区分大小写
+- 验证成功后验证码自动失效
+
+---
+
+### 2.3 用户登录
 
 **接口：** `POST /api/user/login`
 
@@ -67,7 +92,8 @@
 ```json
 {
   "userAccount": "admin",
-  "userPassword": "admin123"
+  "userPassword": "admin123",
+  "captcha": "a3k9"
 }
 ```
 
@@ -90,10 +116,11 @@
 - 登录成功后会自动设置 Session Cookie
 - 同时返回 JWT Token，可用于后续请求
 - 密码使用 MD5 + Salt 加密存储
+- 验证码必须先通过 `/api/user/captcha` 接口获取
 
 ---
 
-### 2.2.1 双认证机制
+### 2.3.1 双认证机制
 
 系统支持两种认证方式，可任选其一：
 
@@ -134,7 +161,7 @@ curl -X GET http://localhost:8111/api/user/get/login \
 
 ---
 
-### 2.3 用户注销
+### 2.4 用户注销
 
 **接口：** `POST /api/user/logout`
 
@@ -151,7 +178,7 @@ curl -X GET http://localhost:8111/api/user/get/login \
 
 ---
 
-### 2.4 获取当前登录用户
+### 2.5 获取当前登录用户
 
 **接口：** `GET /api/user/get/login`
 
@@ -171,7 +198,7 @@ curl -X GET http://localhost:8111/api/user/get/login \
 
 ---
 
-### 2.5 更新用户信息
+### 2.6 更新用户信息
 
 **接口：** `POST /api/user/update`
 
@@ -187,7 +214,7 @@ curl -X GET http://localhost:8111/api/user/get/login \
 
 ---
 
-### 2.6 更新个人信息（用户视角）
+### 2.7 更新个人信息（用户视角）
 
 **接口：** `POST /api/user/update/my`
 
@@ -204,7 +231,7 @@ curl -X GET http://localhost:8111/api/user/get/login \
 
 ---
 
-### 2.7 分页查询用户
+### 2.8 分页查询用户
 
 **接口：** `GET /api/user/list/page`
 
@@ -597,7 +624,7 @@ http://localhost:8111/api/doc.html
 # 登录（获取 Token）
 curl -X POST http://localhost:8111/api/user/login \
   -H "Content-Type: application/json" \
-  -d '{"userAccount":"admin","userPassword":"admin123"}'
+  -d '{"userAccount":"admin","userPassword":"admin123","captcha":"a3k9"}'
 
 # 使用 Token 访问
 curl -X POST http://localhost:8111/api/post/add \

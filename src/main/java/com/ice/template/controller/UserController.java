@@ -17,8 +17,10 @@ import com.ice.template.model.dto.user.UserRegisterRequest;
 import com.ice.template.model.dto.user.UserUpdateMyRequest;
 import com.ice.template.model.dto.user.UserUpdateRequest;
 import com.ice.template.model.entity.User;
+import com.ice.template.model.vo.CaptchaVO;
 import com.ice.template.model.vo.LoginUserVO;
 import com.ice.template.model.vo.UserVO;
+import com.ice.template.service.CaptchaService;
 import com.ice.template.service.UserService;
 
 import java.util.List;
@@ -59,9 +61,26 @@ public class UserController {
     private UserService userService;
 
     @Resource
+    private CaptchaService captchaService;
+
+    @Resource
     private WxOpenConfig wxOpenConfig;
 
     // region 登录相关
+
+    /**
+     * 获取验证码
+     *
+     * @param request
+     * @return
+     */
+    @GetMapping("/captcha")
+    @ApiOperation("获取验证码")
+    public BaseResponse<CaptchaVO> getCaptcha(HttpServletRequest request) {
+        CaptchaVO captchaVO = new CaptchaVO();
+        captchaVO.setCaptchaImage(captchaService.generateCaptcha(request));
+        return ResultUtils.success(captchaVO);
+    }
 
     /**
      * 用户注册
@@ -102,8 +121,12 @@ public class UserController {
         }
         String userAccount = userLoginRequest.getUserAccount();
         String userPassword = userLoginRequest.getUserPassword();
-        if (StringUtils.isAnyBlank(userAccount, userPassword)) {
+        String captcha = userLoginRequest.getCaptcha();
+        if (StringUtils.isAnyBlank(userAccount, userPassword, captcha)) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        if (!captchaService.validateCaptcha(request, captcha)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "验证码错误");
         }
         LoginUserVO loginUserVO = userService.userLogin(userAccount, userPassword, request);
         return ResultUtils.success(loginUserVO);

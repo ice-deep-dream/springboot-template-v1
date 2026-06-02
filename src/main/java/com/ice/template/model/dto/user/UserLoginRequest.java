@@ -21,4 +21,7 @@ public class UserLoginRequest implements Serializable {
 
     @ApiModelProperty("用户密码")
     private String userPassword;
+
+    @ApiModelProperty("验证码")
+    private String captcha;
 }
